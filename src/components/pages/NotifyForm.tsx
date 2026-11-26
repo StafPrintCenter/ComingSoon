@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { registerToWaitlist } from "@/stores/useWaitlistStore";
+import { TurnstileField } from "@/components/site";
 
 const emailSchema = z.string().trim().email("Adresse email invalide");
 
@@ -16,6 +17,8 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
   const [registered, setRegistered] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,10 +31,14 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
       });
       return;
     }
+    if (!turnstileToken) {
+      setError("Veuillez valider la vérification anti-robot.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const { registration, message } = await registerToWaitlist({ email: parsed.data });
+      const { registration, message } = await registerToWaitlist({ email: parsed.data, turnstileToken });
       setRegistered(registration.email);
       toast.success("Vous êtes sur la liste !", {
         description: message ?? `Nous préviendrons ${registration.email} dès le lancement de ${platformName}.`,
@@ -44,6 +51,8 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
       toast.error("Inscription impossible", { description: message });
     } finally {
       setIsSubmitting(false);
+      setTurnstileToken(null);
+      setTurnstileResetSignal((current) => current + 1);
     }
   };
 
@@ -76,12 +85,12 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
     <div className="mx-auto w-full max-w-xl">
       <form
         onSubmit={handleSubmit}
-        className="glass-card flex w-full flex-col gap-3 rounded-2xl p-2.5 sm:flex-row sm:items-center"
+        className="glass-card flex w-full flex-col gap-3 rounded-2xl p-2.5 sm:flex-row sm:flex-wrap sm:items-center"
       >
         <label htmlFor="notify-email" className="sr-only">
           Adresse email
         </label>
-        <div className="flex flex-1 items-center gap-2 px-3">
+        <div className="flex flex-1 items-center gap-2 px-3 sm:order-1">
           <Bell className="size-4 shrink-0 text-muted-foreground" />
           <input
             id="notify-email"
@@ -94,10 +103,17 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
             disabled={isSubmitting}
           />
         </div>
+        <div className="w-full sm:order-2 sm:basis-full">
+          <TurnstileField
+            action="waitlist"
+            onTokenChange={setTurnstileToken}
+            resetSignal={turnstileResetSignal}
+          />
+        </div>
         <button
           type="submit"
-          disabled={isSubmitting}
-          className="gradient-brand glow-brand flex cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
+          disabled={isSubmitting || !turnstileToken}
+          className="gradient-brand glow-brand flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:order-3"
         >
           {isSubmitting ? (
             <>
