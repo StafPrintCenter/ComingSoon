@@ -83,14 +83,6 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="w-full sm:order-2 sm:basis-full">
-        <TurnstileField
-          action="waitlist"
-          onTokenChange={setTurnstileToken}
-          resetSignal={turnstileResetSignal}
-        />
-      </div>
-
       <form
         onSubmit={handleSubmit}
         className="glass-card flex w-full flex-col gap-3 rounded-2xl p-2.5 sm:flex-row sm:items-center"
@@ -129,6 +121,14 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
           )}
         </button>
       </form>
+
+      <div className="w-full sm:order-2 sm:basis-full pt-2">
+        <TurnstileField
+          action="waitlist"
+          onTokenChange={setTurnstileToken}
+          resetSignal={turnstileResetSignal}
+        />
+      </div>
 
       {error && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
