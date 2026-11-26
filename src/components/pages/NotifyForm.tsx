@@ -83,14 +83,22 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
 
   return (
     <div className="mx-auto w-full max-w-xl">
+      <div className="w-full sm:order-2 sm:basis-full">
+        <TurnstileField
+          action="waitlist"
+          onTokenChange={setTurnstileToken}
+          resetSignal={turnstileResetSignal}
+        />
+      </div>
+
       <form
         onSubmit={handleSubmit}
-        className="glass-card flex w-full flex-col gap-3 rounded-2xl p-2.5 sm:flex-row sm:flex-wrap sm:items-center"
+        className="glass-card flex w-full flex-col gap-3 rounded-2xl p-2.5 sm:flex-row sm:items-center"
       >
         <label htmlFor="notify-email" className="sr-only">
           Adresse email
         </label>
-        <div className="flex flex-1 items-center gap-2 px-3 sm:order-1">
+        <div className="flex flex-1 items-center gap-2 px-3">
           <Bell className="size-4 shrink-0 text-muted-foreground" />
           <input
             id="notify-email"
@@ -103,17 +111,11 @@ export function NotifyForm({ platformName }: NotifyFormProps) {
             disabled={isSubmitting}
           />
         </div>
-        <div className="w-full sm:order-2 sm:basis-full">
-          <TurnstileField
-            action="waitlist"
-            onTokenChange={setTurnstileToken}
-            resetSignal={turnstileResetSignal}
-          />
-        </div>
+
         <button
           type="submit"
           disabled={isSubmitting || !turnstileToken}
-          className="gradient-brand glow-brand flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:order-3"
+          className="gradient-brand glow-brand flex cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
         >
           {isSubmitting ? (
             <>
