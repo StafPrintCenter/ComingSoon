@@ -7,6 +7,7 @@ type WaitlistResponse = { message?: string; data: APIPlatformWaitlistRegistratio
 
 export interface RegisterToWaitlistParams {
   email: string;
+  turnstileToken: string;
 }
 
 export interface RegisterToWaitlistResult {
@@ -18,6 +19,7 @@ export async function registerToWaitlist(params: RegisterToWaitlistParams): Prom
   const formData = new FormData();
   formData.append("email", params.email);
   formData.append("platform_name", CURRENT_WAITLIST_PLATFORM);
+  formData.append("cf-turnstile-response", params.turnstileToken);
 
   const url = resolveApiUrl(`/api/public/waitlist/register`);
   const response = await fetch(url, { method: "POST", body: formData });
