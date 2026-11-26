@@ -1,5 +1,5 @@
-import { resolveApiUrl } from "@/lib/api/api-url";
-import { parseApiError } from "@/lib/api/api-error";
+import { resolveApiUrl } from "@/lib/api/resolve-url";
+import { parseApiError } from "@/lib/api/error";
 import { CURRENT_WAITLIST_PLATFORM } from "@/data/waitlist";
 import type { APIPlatformWaitlistRegistration } from "@/data/waitlist";
 
